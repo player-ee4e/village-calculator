@@ -2093,11 +2093,11 @@ girlsElem += (sums.elem[b.element_type] || 0) * mult;
     function cnt(f) { return R.filter(f).length; }
     function rng(k, f) { var v = R.filter(f).map(function (x) { return x[k]; }), a = Math.min.apply(null, v), b = Math.max.apply(null, v), s = function (x) { return (x > 0 ? "+" : "") + x.toFixed(1); }; return b - a < 0.1 ? s(a) : s(a) + " to " + s(b); }
     var li = "";
-    if (cnt(function (x) { return x.inc; })) li += "<li><b>Income:</b> the model should explain all of it, but in " + cnt(function (x) { return x.inc; }) + " bldg. it is off by " + rng("dI", function (x) { return x.inc; }) + " pp.</li>";
-    if (cnt(function (x) { return x.tim; })) li += "<li><b>Timers:</b> in " + cnt(function (x) { return x.tim; }) + " bldg. the game differs from the model by " + rng("dT", function (x) { return x.tim; }) + "%.</li>";
-    if (cnt(function (x) { return x.cost; })) li += "<li><b>Upgrade cost:</b> a different divisor than in the model in " + cnt(function (x) { return x.cost; }) + " bldg.</li>";
+    if (cnt(function (x) { return x.inc; })) li += "<li><b>Income:</b> the model should explain all of it, but in " + cnt(function (x) { return x.inc; }) + " buildings it is off by " + rng("dI", function (x) { return x.inc; }) + " percentage points.</li>";
+    if (cnt(function (x) { return x.tim; })) li += "<li><b>Timers:</b> in " + cnt(function (x) { return x.tim; }) + " buildings the game differs from the model by " + rng("dT", function (x) { return x.tim; }) + "%.</li>";
+    if (cnt(function (x) { return x.cost; })) li += "<li><b>Upgrade cost:</b> a different divisor than in the model in " + cnt(function (x) { return x.cost; }) + " buildings.</li>";
     el.innerHTML = R.length && !c.acked ? '<div class="warnbox"><b class="bad">The model does not match the game</b> in ' + R.length + " of " + c.n + " buildings. Most often your guild skill levels are missing or outdated: they are not part of the game message, so set them in <a href=\"#sec-bonus\" style=\"color:var(--accent)\">Bonuses</a>. If they are right, the developers probably changed a formula or a bonus." +
-      "<ul>" + li + "</ul><div class=\"muted small\">" + R.slice(0, 6).map(function (x) { return x.name; }).join(", ") + (R.length > 6 ? " and " + (R.length - 6) + " more" : "") + ". Until this is fixed, treat gains and the plan as approximate.</div>" +
+      "<ul>" + li.replace(/\b1 buildings/g, "1 building") + "</ul><div class=\"muted small\">" + R.slice(0, 6).map(function (x) { return x.name; }).join(", ") + (R.length > 6 ? " and " + (R.length - 6) + " more" : "") + ". Until this is fixed, treat gains and the plan as approximate.</div>" +
       (queenDiffers() ? '<div style="margin-top:6px">Check the Flower Queen first: her level gives <b>' + state.queen.farmIncome + "% income and " + state.queen.farmPet + '% pets</b>, but in <a href="#sec-bonus" style="color:var(--accent)">Farm</a> you have ' + state.global.farmIncome + "% and " + state.global.farmPet + "%. After a change the calculator compares itself with the game again.</div>" : "") +
       '<div style="margin-top:8px"><button class="small" data-act="modelack">Got it, don\'t remind me</button></div></div>' : "";
     document.getElementById("sumCheck").innerHTML = !c.n ? "–" : R.length ? '<span class="bad">✘ mismatch</span>' : '<span class="good">✔ matches</span>';
@@ -2124,7 +2124,7 @@ girlsElem += (sums.elem[b.element_type] || 0) * mult;
       '<div class="muted" style="font-size:12px">Income by the model: ' + fmtAmt(r.total) + "/s" + (r.banner ? ", in the game: " + fmtAmt(r.banner) + "/s (difference " + ((r.total / r.banner - 1) * 100).toFixed(1) + "%)" : "") +
       "<br>Unexplained part of the pool (residual) by building element: " + (Object.keys(r.residualStats).length ? Object.keys(r.residualStats).map(function (el) {
         var s = r.residualStats[el];
-        return elem(el) + " <b>" + (s.mean * 100).toFixed(0) + "%</b>" + (s.n > 1 ? " (" + (s.min * 100).toFixed(0) + "…" + (s.max * 100).toFixed(0) + "%, " + s.n + " bldg.)" : "");
+        return elem(el) + " <b>" + (s.mean * 100).toFixed(0) + "%</b>" + (s.n > 1 ? " (" + (s.min * 100).toFixed(0) + "…" + (s.max * 100).toFixed(0) + "%, " + s.n + " buildings)" : "");
       }).join(" · ") : "enter the income of at least one building") +
       "<br>Cost divisor: " + r.costDivisor.toFixed(3) + " · Carrot: ^" + C.powerR(state.skills).toFixed(4) + "</div>";
     renderGirls(r);
@@ -2207,7 +2207,7 @@ girlsElem += (sums.elem[b.element_type] || 0) * mult;
     var gp = '<tr><th>Girl</th><th>Skill</th><th class="num">Level</th><th class="num">Chance</th><th class="num">+ income</th>' +
       (known.length ? '<th class="num" title="gold tries so far (EvolveUpgradeCount from the server)">Tries</th><th class="num">Price now</th>' : "") +
       '<th class="num">Max. price per click</th>' +
-      (known.length ? '<th class="num" title="how many next clicks cost no more than the max. (assumes no success earlier; after a success a new limit applies)">Worthwhile clicks</th><th class="num" title="chance that at least one level succeeds within these clicks (from the current try count to the limit)">Chance within limit</th>' : '<th class="num" title="max. price in seconds of village income">= s of income</th>') +
+      (known.length ? '<th class="num" title="how many next clicks cost no more than the max. (assumes no success earlier; after a success a new limit applies)">Worthwhile clicks</th><th class="num" title="chance that at least one level succeeds within these clicks (from the current try count to the limit)">Chance within limit</th>' : '<th class="num" title="highest price in seconds of village income">= s of income</th>') +
       '<th title="level and total number of tries after clicking in the game">Set level' + (known.length ? " / tries" : "") + "</th></tr>";
     var ncol = known.length ? 11 : 8;
     var GOLD_TOP = 10, goldHidden = goldOpen ? 0 : Math.max(0, shown.length - GOLD_TOP);
