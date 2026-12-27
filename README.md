@@ -1,39 +1,23 @@
-# 🏡 Village calculator
+# Village calculator
 
-**Not sure what to upgrade next in your Isekai Waifu Overlord village? This tells you.**
+A calculator for the village in Isekai Waifu Overlord. You give it your village and it tells you what to upgrade next.
 
-## 👉 [Open the calculator](https://player-ee4e.github.io/village-calculator/)
-
-Free, nothing to install, works right in your browser.
+**Open it here: https://player-ee4e.github.io/village-calculator/**
 
 [![The calculator with an example village](screenshot.png)](https://player-ee4e.github.io/village-calculator/)
 
-## What it helps with
+It also works out where to put your girls and pets, which Skill Books and girls' skills to level, and what's worth buying with Crystals.
 
-- 🔨 **Buildings:** which one to upgrade next and how fast it pays for itself
-- 👧 **Girls and pets:** who to put in which building
-- 📚 **Skill Books and girls' skills:** what gives the most income
-- 💎 **Crystals:** what is worth buying and what isn't
-- 📅 **Purchase plan:** what to buy over the next weeks, in order
+## Getting your village in
 
-## How to start
+If you play in a browser, you can import everything in about a minute. The steps are on the page. On Steam you have to type it in.
 
-**Playing in a browser?** Import your village. It takes about a minute and the steps are on the page.
+Guild skill levels always have to be typed in, because the game doesn't send them with the rest. If you skip them, the income won't match your game.
 
-**Playing on Steam?** Type in your building levels, girls and pets.
+The import message has your nickname and player ID in it, so don't post it anywhere. The calculator itself keeps everything in your browser and doesn't send it out.
 
-**In a guild?** Type in your guild skill levels too. The game doesn't include them in the import, and without them the numbers won't match your game. You only do this once.
+## If the numbers are wrong
 
-## Good to know
+Check the guild levels first. If they're right, [open an issue](https://github.com/player-ee4e/village-calculator/issues) or tell me on Discord which building is off and what the game shows. After a game patch it may be off until I update it.
 
-- 🔒 Your data stays in your browser. The page can't send it anywhere.
-- 🙈 The import message contains your nickname and player ID, so don't post it in public.
-- 🛠️ After a game patch the numbers can be off until I update the calculator.
-
-## Something doesn't match your game?
-
-[Open an issue](https://github.com/player-ee4e/village-calculator/issues) or tell me on Discord. Say which building it is, and what the game shows compared to the calculator.
-
----
-
-*Unofficial fan project, not affiliated with the developers of the game.*
+Unofficial, not connected to the developers.
