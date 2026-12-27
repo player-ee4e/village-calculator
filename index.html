@@ -152,6 +152,7 @@ h3 { font-size: 14px; margin: 0 0 6px; }
 <main>
   <h1>Village calculator</h1>
   <p class="sub">Tells you what to upgrade next in the Isekai Waifu Overlord village. Formulas come from the game itself, data from config <span id="ver"></span>. Unofficial fan tool.</p>
+  <p style="margin:-8px 0 14px"><label class="check" title="Hides the girls and tavern dishes you don't have yet"><input type="checkbox" id="spoilers" checked> Avoid spoilers <span class="muted">(hides girls and tavern dishes you don't have yet)</span></label></p>
   <nav class="toc">
     <a href="#sec-now">What now</a><a href="#sec-general">General</a><a href="#sec-dia">Crystals</a><a href="#sec-books">Skill Books</a><a href="#sec-perks">Girls' skills</a><a href="#sec-bonus">Farm, guild, tavern</a><a href="#sec-girls">Girls</a><a href="#sec-pets">Pets</a><a href="#sec-place">Placement</a><a href="#sec-buildings">Buildings</a><a href="#sec-plan">Purchase plan</a><a href="#sec-upgrades">Upgrades</a><button type="button" id="foldAll"></button>
   </nav>
@@ -286,6 +287,7 @@ h3 { font-size: 14px; margin: 0 0 6px; }
         <label class="check" style="margin:8px 0"><input type="checkbox" id="dishVillage"> hide “combat” dishes</label>
         <div class="scroll"><table id="dishTable" class="dishes"></table></div>
         <p class="muted small" id="dishNote" style="margin:8px 0 0"></p>
+        <div id="dishHidden" class="small muted" style="margin-top:12px">Dishes you don't have yet are hidden. Missing one you have? Type its name: <span style="display:inline-flex;gap:6px"><input id="dishName" class="addname" aria-label="Dish name" autocomplete="off" style="width:190px"><button class="small" data-act="dishname">Add</button></span></div>
         <div id="dishLockedBox"><h3 style="margin-top:14px">Dishes to unlock</h3>
         <div class="scroll"><table id="dishLocked" class="dishes"></table></div></div>
       </details>
@@ -1853,6 +1855,18 @@ girlsElem += (sums.elem[b.element_type] || 0) * mult;
       (g.star5Income ? '<div style="flex:0 1 130px"><label title="At 5 stars she gives +' + g.star5Income + '% income to every building (times the Tycoon bonus)">Stars (0–5)</label><input type="number" min="0" max="5" data-gfield="stars" value="' + (e.stars || 0) + '"></div>' : "") +
       '<div style="flex:0 1 auto"><button data-act="maxc">★ max</button> <button data-act="maxall">Max all</button>' + (e.lvl ? "" : ' <button data-act="delgirl">Remove</button>') + "</div></div></div>";
   }
+  var SPOIL = "iwo-village-public-spoilers", noSpoilers = (function () { try { return localStorage.getItem(SPOIL) !== "show"; } catch (e) { return true; } })();
+  document.getElementById("spoilers").checked = noSpoilers;
+  document.getElementById("spoilers").addEventListener("change", function (e) {
+    noSpoilers = e.target.checked; try { localStorage.setItem(SPOIL, noSpoilers ? "hide" : "show"); } catch (err) { }
+    if (noSpoilers && !state.girls.some(function (x) { return x.id === openGirl; })) openGirl = null;
+    buildGirls(); render();
+  });
+  function byName(list, text) {
+    var n = function (s) { return s.toLowerCase().replace(/['’.,]/g, "").trim(); }, q = n(text); if (q.length < 3) return null;
+    var full = list.filter(function (x) { return n(x.name) === q; }), word = list.filter(function (x) { return n(x.name).split(/[ -]+/).indexOf(q) >= 0; });
+    return full[0] || (word.length === 1 ? word[0] : null);
+  }
   function buildGirls() {
     var box = document.getElementById("girlCards"), own = girlOrder(), owned = {};
     state.girls.forEach(function (e) { owned[e.id] = 1; });
@@ -1871,7 +1885,9 @@ girlsElem += (sums.elem[b.element_type] || 0) * mult;
       list.forEach(function (x, k) { h += f ? card(x, null) : card(C.GIRL[state.girls[x].id], x); if (k === after) h += girlDetail(C.GIRL[openGirl]); });
       return h;
     }
-    box.innerHTML = rows(own, false) + (locked.length ? '<div class="locksep">Not owned yet (' + locked.length + ")</div>" + rows(locked, true) : "");
+    box.innerHTML = rows(own, false) + (!locked.length ? "" : noSpoilers ?
+      '<div class="locksep">Girls you don\'t have yet are hidden. Missing one you have? Type her name: <span style="display:inline-flex;gap:6px"><input id="girlName" class="addname" aria-label="Name of the girl" autocomplete="off" style="width:150px"><button class="small" data-act="girlname">Add</button></span></div>' :
+      '<div class="locksep">Not owned yet (' + locked.length + ")</div>" + rows(locked, true));
   }
   function buildPets() {
     var owned = {}; state.pets.forEach(function (e) { owned[e.id] = 1; });
@@ -1940,13 +1956,19 @@ girlsElem += (sums.elem[b.element_type] || 0) * mult;
   }
   document.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.classList && e.target.classList.contains("planset")) { document.querySelector('[data-act="planset"]').click(); return; }
-    if (e.key === "Enter" && e.target.classList && e.target.classList.contains("perkset")) { var b = e.target.parentNode.querySelector("button"); if (b) b.click(); }
+    if (e.key === "Enter" && e.target.classList && (e.target.classList.contains("perkset") || e.target.classList.contains("addname"))) { var b = e.target.parentNode.querySelector("button"); if (b) b.click(); }
   });
   var girlCols = "", lastAt = 0, lastR = null, lastCheck = null, lastTree = null, perkOpen = false, goldOpen = false;
   document.addEventListener("click", function (e) {
     var t = e.target.closest("button[data-act]"); if (!t) return;
     var a = t.dataset.act;
     if ((a === "treeopt" || a === "petsim") && !(lastR && lastR.total > 0)) { toast("Load your village or enter building levels first.", false); return; }
+    if (a === "girlname" || a === "dishname") {
+      var gn = a === "girlname", inp = document.getElementById(gn ? "girlName" : "dishName");
+      var hit = byName(gn ? GD.girls.filter(function (g) { return !HIDDEN_GIRLS[g.id] && !state.girls.some(function (x) { return x.id === g.id; }); }) : GD.dishes.filter(function (d) { return !(state.global.dishes[d.id] | 0); }), inp.value);
+      if (!hit) { toast((gn ? "No girl" : "No dish") + " with that name, or you already have it here. Check the spelling.", false); return; }
+      inp.value = ""; t.dataset.id = hit.id; a = gn ? "addgirl" : "dishown"; if (gn) openGirl = hit.id;
+    }
     if (a === "goldtoggle") { goldOpen = !goldOpen; render(); return; }
     if (a === "opengirl") { openGirl = openGirl === +t.dataset.id ? null : +t.dataset.id; buildGirls(); if (lastR) renderGirls(lastR); return; }
     if (a === "closegirl") { openGirl = null; buildGirls(); if (lastR) renderGirls(lastR); return; }
@@ -2367,7 +2389,7 @@ girlsElem += (sums.elem[b.element_type] || 0) * mult;
       }).join(", ");
       return { d: d, c: c, st: st };
     }).sort(function (a, b) { return a.c - b.c; });
-    document.getElementById("dishLockedBox").hidden = !lock.length;
+    document.getElementById("dishLockedBox").hidden = noSpoilers || !lock.length; document.getElementById("dishHidden").hidden = !noSpoilers || !lock.length;
     document.getElementById("dishLocked").innerHTML = '<tr><th>Dish</th><th>Effect at max level</th><th>Missing stations</th><th class="num">Cost (Blueprints)</th><th class="num">In</th><th class="num">Village at max</th><th>I have it</th></tr>' + lock.map(function (x) {
       return "<tr><td><b>" + x.d.name + "</b></td><td>" + dishEffect(x.d, 5) + "</td><td>" + x.st + '</td><td class="num">' + num(x.c) + '</td><td class="num">' + (tv ? days((x.c - tv.schemes) / rate.sch) : "—") + '</td><td class="num">' + gain(x.d, x.d.type === "CharacterBase" ? null : up(x.d.id, 5)) + '</td><td><button class="small" data-act="dishown" data-id="' + x.d.id + '" title="Add at level 1">Add</button></td></tr>';
     }).join("");
