@@ -176,7 +176,7 @@ h3 { font-size: 14px; margin: 0 0 6px; }
         <h3>By hand (Steam)</h3>
         <ol class="small" style="margin:0 0 8px;padding-left:18px">
           <li>Enter your gold and building levels in <a href="#sec-buildings" style="color:var(--accent)">Buildings</a>.</li>
-          <li>Add your <a href="#sec-girls" style="color:var(--accent)">girls</a> with their skill levels and your <a href="#sec-pets" style="color:var(--accent)">pets</a>, and choose their buildings.</li>
+          <li>Add your <a href="#sec-girls" style="color:var(--accent)">girls</a> with their skill levels and your <a href="#sec-pets" style="color:var(--accent)">pets</a>, and choose their buildings. To pick girls from a full list, untick Avoid spoilers at the top.</li>
           <li>Fill in <a href="#sec-books" style="color:var(--accent)">Skill Books</a> and <a href="#sec-bonus" style="color:var(--accent)">farm, guild and tavern</a> bonuses.</li>
         </ol>
         <h3>Guild levels: always by hand</h3>
@@ -287,7 +287,7 @@ h3 { font-size: 14px; margin: 0 0 6px; }
         <label class="check" style="margin:8px 0"><input type="checkbox" id="dishVillage"> hide “combat” dishes</label>
         <div class="scroll"><table id="dishTable" class="dishes"></table></div>
         <p class="muted small" id="dishNote" style="margin:8px 0 0"></p>
-        <div id="dishHidden" class="small muted" style="margin-top:12px">Dishes you don't have yet are hidden. Missing one you have? Type its name: <span style="display:inline-flex;gap:6px"><input id="dishName" class="addname" aria-label="Dish name" autocomplete="off" style="width:190px"><button class="small" data-act="dishname">Add</button></span></div>
+        <div id="dishHidden" class="small muted" style="margin-top:12px">Dishes you don't have yet are hidden. Untick Avoid spoilers at the top to pick from the full list, or type a name: <span style="display:inline-flex;gap:6px"><input id="dishName" class="addname" aria-label="Dish name" autocomplete="off" style="width:190px"><button class="small" data-act="dishname">Add</button></span></div>
         <div id="dishLockedBox"><h3 style="margin-top:14px">Dishes to unlock</h3>
         <div class="scroll"><table id="dishLocked" class="dishes"></table></div></div>
       </details>
@@ -1886,7 +1886,7 @@ girlsElem += (sums.elem[b.element_type] || 0) * mult;
       return h;
     }
     box.innerHTML = rows(own, false) + (!locked.length ? "" : noSpoilers ?
-      '<div class="locksep">Girls you don\'t have yet are hidden. Missing one you have? Type her name: <span style="display:inline-flex;gap:6px"><input id="girlName" class="addname" aria-label="Name of the girl" autocomplete="off" style="width:150px"><button class="small" data-act="girlname">Add</button></span></div>' :
+      '<div class="locksep">Girls you don\'t have yet are hidden. Untick Avoid spoilers at the top to pick from the full list, or type a name: <span style="display:inline-flex;gap:6px"><input id="girlName" class="addname" aria-label="Name of the girl" autocomplete="off" style="width:150px"><button class="small" data-act="girlname">Add</button></span></div>' :
       '<div class="locksep">Not owned yet (' + locked.length + ")</div>" + rows(locked, true));
   }
   function buildPets() {
